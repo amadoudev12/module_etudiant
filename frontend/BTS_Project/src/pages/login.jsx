@@ -2,6 +2,7 @@ import React from 'react'
 import { useState } from 'react'
 import utilisateurServive from '../api/utilisateurService'
 import {  useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 export default function Authentification() {
     const navigate = useNavigate()
@@ -47,6 +48,7 @@ export default function Authentification() {
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                                 />
                             </div>
+                            <Link to='/inscription'>s'inscrire</Link>
                             <button type='submit' className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition-colors">
                                 Connexion
                             </button>

@@ -102,6 +102,21 @@ export default function AppDashboard() {
   const [filter, setFilter] = useState('tous');
   const [stats, setStats] = useState([])
   const [filieres, setFilieres] = useState([])
+  const [user , setUser] = useState([])
+  useEffect(()=>{
+    const getUserToken = ()=>{
+      try{
+        const userToken = localStorage.getItem('token')
+        const payloadbase64 = userToken.split('.')[1]
+        const payload = JSON.parse(atob(payloadbase64))
+        setUser(payload)
+        console.log(payload);
+      }catch(err){
+        console.log(err);
+      }
+    }
+    getUserToken()
+  },[])
       //recuperation des filiere
   useEffect(()=> {
           filiereService.getAll()
@@ -114,15 +129,19 @@ export default function AppDashboard() {
       },[])
   useEffect(()=>{
     const FetchCount = async ()=>{
-      const [etudiants, matieres, filiere] = await Promise.all([
+      const [etudiants, matieres, filiere, admis, refuse] = await Promise.all([
         etudiantService.count(),
         matiereService.getCountMat(),
-        filiereService.getCountFil()
+        filiereService.getCountFil(),
+        etudiantService.admisCount(),
+        etudiantService.refuseCount()
       ])
       const statsFinale = [
-        { title: "etudiant", value: etudiants.data.nombre.total },
-        { title: "matiere", value: matieres.data.result.total_mat },
-        { title: "filiere", value: filiere.data.result.total_filiere}
+        { title: "Etudiants", value: etudiants.data.nombre.total },
+        { title: "Matieres", value: matieres.data.result.total_mat },
+        { title: "Filieres", value: filiere.data.result.total_filiere},
+        { title: "Admis", value: admis.data.nombre.Nbre_admis},
+        { title: "Refuses", value: refuse.data.nombre.Nbre_refuse}
       ]
 
       setStats(statsFinale)
@@ -132,14 +151,14 @@ export default function AppDashboard() {
     
   },[])
   return (
-    <div className="min-h-screen bg-gray-50 p-6 md:p-10">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-gray-200 p-6 md:p-10">
       <div className="grid md:grid-cols-6 gap-6">
 
         <main className="md:col-span-5 space-y-6">
-          <Header  userName="El Hadj" />
+          <Header  userName={user.nom} />
 
           {/* Stats cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 justify-center">
             {stats.map((s) => (
               <StatCard key={s.title} title={s.title} value={s.value} delta={s.delta} />
             ))}
@@ -170,7 +189,7 @@ export default function AppDashboard() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              <div>
                 <EtudiantList filter={filter}/>
               </div>
             </div>

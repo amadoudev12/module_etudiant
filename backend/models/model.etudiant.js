@@ -102,7 +102,7 @@ class Etudiant {
    }
    static async getStudentRefuse() {
       try{
-         const sql = "SELECT COUNT(*) AS Nbre_admis from Etudiant WHERE moyenne < 10"
+         const sql = "SELECT COUNT(*) AS Nbre_refuse from Etudiant WHERE moyenne < 10"
          const [rows] = await db.query(sql)
          return rows[0]
       }catch(err){
