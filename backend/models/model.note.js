@@ -46,6 +46,16 @@ class Note {
             console.log(err);
         }
     }
+    static async noteExited(id_etudiant,id_matiere) {
+        try{
+            const sql = "SELECT note.note FROM note WHERE id_etudiant = ? AND id_matiere = ?"
+            const result =  await db.query(sql,[id_etudiant,id_matiere])
+            return result
+        }catch(err){
+            console.log(err);
+            return err 
+        }
+    }
     static async Create(id,{note,id_matiere}){
         try{
             const sql = "INSERT INTO note (note,id_etudiant, id_matiere) VALUES (?, ?, ?)";
@@ -57,7 +67,7 @@ class Note {
     }
     static async Delete(id){
         try{
-            const sql = "DELETE note where id = ?";
+            const sql = "DELETE FROM note where id = ?";
             await db.query(sql,[id]);
         }catch(err){
             console.log(err);

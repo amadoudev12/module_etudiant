@@ -1,6 +1,6 @@
 const Matiere = require('../models/model.matiere')
 
-const getById = async (req, res) => {
+const getByIdFiliere = async (req, res) => {
     try{
         const id = req.params.id
         const result = await Matiere.getById(id)
@@ -20,4 +20,4 @@ const getCountController = async (req, res) => {
 }
 
 
-module.exports = {getById, getCountController}
+module.exports = {getByIdFiliere, getCountController}

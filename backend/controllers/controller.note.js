@@ -11,27 +11,68 @@ const noteService =require('../services/noteService')
 const getNotes = async (req,res) => {
     try{
         const notes = await noteService.makeStudentMoy();
-        res.status(200).json(notes);
+        return res.status(200).json(notes);
     }catch(err){
-        res.status(500).json({err});
-    }
-}
-const setMoyenne = async (req,res)  => {
-    try{
-        const moynnesMake = await noteService.postMoyStudent()
-        res.status(200).json(moynnesMake.message);
-    }catch(err){
-        res.status(500).json({err});
+        return res.status(500).json({err});
     }
 }
 const getNoteById = async (req,res) =>  {
     try{
         const id = req.params.id;
         const notes = await Note.getNoteById(id)
-        res.status(200).json(notes)
+        return res.status(200).json(notes)
     }catch(err){
         console.log(err);
-        res.status(500).json({err});
+        return res.status(500).json({err});
+    }
+}
+const createNote = async (req,res) => {
+    try{
+        const id = req.params.id
+        const {note, id_matiere} = req.body;
+        const noteExit = await Note.noteExited(id,id_matiere)
+        if(noteExit){
+            return res.json({message:'la note existe deja '})
+        }
+        const newNote = await Note.Create(id,{note,id_matiere});
+        const updateMoyenne = await noteService.postMoyStudent({id,note,id_matiere})
+        return res.status(201).json({message:"note crée avec success",newNote, updateMoyenne});
+    }catch(err){
+        console.log(err);
+        return res.status(500).json({err});
+    }
+}
+const deleteNote = async (req,res) => {
+    try{
+        const id = req.params.id;
+        const result = await Note.Delete(id);
+        if(!result){
+            return res.status(404).json({message:"etudiant non trouve"})
+        }
+        return res.status(200).json({message:"note supprimée avec success"});
+    }catch(err){
+        return res.status(500).json({err});
+    }
+}
+const editNote = async (req,res) => {
+    try{
+        const id = req.params.id
+        const {note, id_etudiant, id_matiere} = req.body;
+        const noteEdit = Note.Edit(id,{note, id_etudiant, id_matiere});
+        if(!noteEdit){
+             return res.status(404).json({message:"etudiant non trouve",noteEdit})
+        }
+        return res.status(200).json({message:"note modidié avec success"});
+    }catch(err){
+        return res.status(500).json({err});
+    }
+}
+const setMoyenne = async (req,res)  => {
+    try{
+        const moynnesMake = await noteService.postMoyStudent()
+        return res.status(200).json(moynnesMake.message);
+    }catch(err){
+        return res.status(500).json({err});
     }
 }
 
@@ -83,41 +124,5 @@ const genererPdf = async (req,res) => {
         },500)
     }
 }
-
-const createNote = async (req,res) => {
-    try{
-        const id = req.params.id
-        const {note, id_matiere} = req.body;
-        const newNote = await Note.Create(id,{note,id_matiere});
-        res.status(201).json({message:"note crée avec success",newNote});
-    }catch(err){
-        console.log(err);
-        res.status(500).json({err});
-    }
-}
-const deleteNote = async (req,res) => {
-    try{
-        const id = req.params.id;
-        const result = await Note.Delete(id);
-        if(!result){
-            res.status(404).json({message:"etudiant non trouve"})
-        }
-        res.status(200).json({message:"note supprimée avec success"});
-    }catch(err){
-        res.status(500).json({err});
-    }
-}
-const editNote = async (req,res) => {
-    try{
-        const id = req.params.id
-        const {note, id_etudiant, id_matiere} = req.body;
-        const noteEdit = Note.Edit(id,{note, id_etudiant, id_matiere});
-        if(!noteEdit){
-            res.status(404).json({message:"etudiant non trouve",noteEdit})
-        }
-        res.status(200).json({message:"note modidié avec success"});
-    }catch(err){
-        res.status(500).json({err});
-    }
-}
 module.exports = {getNotes, getNoteById, createNote, deleteNote, editNote, genererPdf, setMoyenne};
+

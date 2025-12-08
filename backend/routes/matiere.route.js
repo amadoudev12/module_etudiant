@@ -1,7 +1,7 @@
 const express = require('express')
-const { getById, getCountController } = require('../controllers/controller.matiere')
+const { getCountController, getByIdFiliere } = require('../controllers/controller.matiere')
 const route = express.Router()
 
 route.get('/count',getCountController)
-route.get('/:id',getById)
+route.get('/:id',getByIdFiliere)
 module.exports = route
